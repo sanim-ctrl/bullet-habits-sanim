@@ -1,0 +1,23 @@
+{
+  "name": "bullethabits",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "happy-dom": "^21.0.4",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.3"
+  }
+}
