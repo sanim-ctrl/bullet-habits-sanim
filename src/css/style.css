@@ -374,6 +374,7 @@ p, h1, h2, h3, h4 { margin: 0; }
 }
 /* Tracker table */
 .tracker-scroll {
+  --day-col-w: 78px;
   overflow: auto;
   max-height: clamp(320px, 68vh, 720px);
   -webkit-overflow-scrolling: touch;
@@ -386,9 +387,12 @@ p, h1, h2, h3, h4 { margin: 0; }
 }
 
 .tracker-table {
+  --habit-count: 1;
+  --visible-cols: 1;
   border-collapse: separate;
   border-spacing: 0;
-  width: max-content;
+  table-layout: fixed;
+  width: calc(var(--day-col-w) + (100% - var(--day-col-w)) * var(--habit-count) / var(--visible-cols));
   min-width: 100%;
   font-size: 0.95rem;
 }
@@ -423,8 +427,9 @@ p, h1, h2, h3, h4 { margin: 0; }
 }
 
 .col-day {
-  width: 78px;
-  min-width: 78px;
+  width: var(--day-col-w);
+  min-width: var(--day-col-w);
+  max-width: var(--day-col-w);
   padding: 6px 10px;
   text-align: left;
   white-space: nowrap;
@@ -476,9 +481,8 @@ thead .sticky-col {
 }
 
 .col-habit {
-  min-width: 132px;
-  max-width: 200px;
-  padding: 10px 10px 8px;
+  min-width: 0;
+  padding: 10px 8px 8px;
 }
 
 .habit-head {
@@ -488,6 +492,7 @@ thead .sticky-col {
   justify-content: space-between;
   gap: 6px;
   text-align: left;
+  min-width: 0;
 }
 
 .habit-name {
@@ -496,7 +501,7 @@ thead .sticky-col {
   line-height: 1.2;
   color: var(--yellow);
   word-break: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -504,6 +509,7 @@ thead .sticky-col {
   display: inline-flex;
   gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
   flex-shrink: 0;
 }
 
@@ -536,13 +542,13 @@ thead .sticky-col {
 
 .cell {
   padding: 0;
-  min-width: 132px;
+  min-width: 0;
   height: 46px;
 }
 
 .cell-btn {
   width: 100%;
-  min-width: 44px;
+  min-width: 0;
   height: 46px;
   min-height: 44px;
   display: flex;
@@ -607,7 +613,6 @@ thead .sticky-col {
 
 .empty-col,
 .empty-col-cell {
-  min-width: 220px;
   color: var(--ink-dim);
   font-style: italic;
   text-align: left;
@@ -1105,13 +1110,38 @@ body.dialog-open {
   .chart-wrap {
     height: 240px;
   }
-  .col-day {
-    width: 72px;
-    min-width: 72px;
-    padding: 6px 8px;
+  .tracker-scroll {
+    --day-col-w: 54px;
+    max-height: clamp(300px, 62vh, 580px);
   }
-  .col-habit, .cell {
-    min-width: 124px;
+  .col-day {
+    padding: 6px 5px;
+  }
+  .day-num {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.05;
+  }
+  .day-week {
+    display: block;
+    margin-left: 0;
+    font-size: 0.68rem;
+    line-height: 1.05;
+  }
+  .col-habit {
+    padding: 8px 4px;
+  }
+  .tracker-table[data-compact-cols="true"] .col-habit {
+    padding: 6px 2px;
+  }
+  .tracker-table[data-compact-cols="true"] .habit-name {
+    font-size: 0.85rem;
+    line-height: 1.12;
+  }
+  .tracker-table[data-compact-cols="true"] .habit-actions {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
   }
   .mini-btn {
     width: 44px;
@@ -1119,8 +1149,12 @@ body.dialog-open {
     min-width: 44px;
     min-height: 44px;
   }
-  .tracker-scroll {
-    max-height: clamp(300px, 62vh, 580px);
+  .tracker-table[data-compact-cols="true"] .mini-btn {
+    width: 100%;
+    max-width: 44px;
+    min-width: 34px;
+    height: 44px;
+    min-height: 44px;
   }
   .habit-name { font-size: 1rem; }
 }

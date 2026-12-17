@@ -622,4 +622,55 @@ describe('BulletHabits UI operations, dialogs, seeding, and backup flows', () =>
     expect(document.getElementById('clear-completed-btn').disabled).toBe(true);
     expect((await getAllTodos()).map((t) => t.text)).toEqual(['Keep Me Open']);
   });
+
+  it('configures responsive equal-width habit columns capped at 6 visible columns and recalculates when adding habits', async () => {
+    const checkGridVars = async (count, expectedVisible) => {
+      for (let i = 0; i < count; i++) {
+        await saveHabit({ id: `col-h-${count}-${i}`, name: `Habit ${i + 1}`, createdAt: 100 + i });
+      }
+      await bootApp();
+      const table = document.querySelector('.tracker-table');
+      expect(table.style.getPropertyValue('--habit-count')).toBe(String(count));
+      expect(table.style.getPropertyValue('--visible-cols')).toBe(String(expectedVisible));
+      expect(document.querySelectorAll('thead .col-habit')).toHaveLength(count);
+    };
+
+    // 1 habit -> 1 visible column
+    await checkGridVars(1, 1);
+
+    // Add a 2nd and 3rd habit dynamically via UI -> recalculates --habit-count and --visible-cols
+    document.getElementById('add-habit-btn').click();
+    await submitPromptDialog('Dynamic 2');
+    await waitForCondition(() => document.querySelectorAll('thead .col-habit').length === 2);
+    expect(document.querySelector('.tracker-table').style.getPropertyValue('--habit-count')).toBe('2');
+    expect(document.querySelector('.tracker-table').style.getPropertyValue('--visible-cols')).toBe('2');
+
+    document.getElementById('add-habit-btn').click();
+    await submitPromptDialog('Dynamic 3');
+    await waitForCondition(() => document.querySelectorAll('thead .col-habit').length === 3);
+    expect(document.querySelector('.tracker-table').style.getPropertyValue('--habit-count')).toBe('3');
+    expect(document.querySelector('.tracker-table').style.getPropertyValue('--visible-cols')).toBe('3');
+
+    // Fresh DB checks for 3, 6, 7, 10 habits
+    const { resetIndexedDB } = await import('./setup.js');
+    resetIndexedDB();
+    await checkGridVars(3, 3);
+
+    resetIndexedDB();
+    await checkGridVars(6, 6);
+
+    resetIndexedDB();
+    await checkGridVars(7, 6);
+
+    resetIndexedDB();
+    await checkGridVars(10, 6);
+
+    // Adding an 11th habit keeps --visible-cols capped at 6 while expanding --habit-count to 11
+    document.getElementById('add-habit-btn').click();
+    await submitPromptDialog('Habit 11');
+    await waitForCondition(() => document.querySelectorAll('thead .col-habit').length === 11);
+    const table11 = document.querySelector('.tracker-table');
+    expect(table11.style.getPropertyValue('--habit-count')).toBe('11');
+    expect(table11.style.getPropertyValue('--visible-cols')).toBe('6');
+  });
 });

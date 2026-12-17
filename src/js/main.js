@@ -275,8 +275,12 @@ function renderTrackerTable() {
     rows += `<tr class="${isToday ? 'today-row' : ''}">${cells}</tr>`;
   }
 
+  const habitCount = Math.max(state.habits.length, 1);
+  const visibleCols = Math.min(habitCount, 6);
+  const compactCols = state.habits.length >= 4;
+
   return `
-    <table class="tracker-table">
+    <table class="tracker-table" style="--habit-count: ${habitCount}; --visible-cols: ${visibleCols};" data-habit-count="${state.habits.length}" ${compactCols ? 'data-compact-cols="true"' : ''}>
       <thead>
         <tr>${headerCells}</tr>
       </thead>
